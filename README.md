@@ -33,22 +33,27 @@ The email address is hidden until `profile.email` in `src/data.ts` is set.
 
 ## Deploy
 
-### Vercel (recommended)
+Every push to `main` builds the site and publishes it with GitHub Pages (`.github/workflows/deploy.yml`).
+It's live at https://keen2640.github.io/anikethsriramoju.com/ until the custom domain is connected.
 
-1. Push this repo to GitHub.
-2. On [vercel.com/new](https://vercel.com/new), import the repo. Vercel detects Vite: build command `npm run build`,
-   output directory `dist`. Deploy.
-3. In the project, open **Settings → Domains**, add `anikethsriramoju.com` and `www.anikethsriramoju.com`.
-4. At your domain registrar, add the DNS records Vercel shows. Usually that's an `A` record for `@` pointing to
-   `76.76.21.21` and a `CNAME` for `www` pointing to `cname.vercel-dns.com`. Vercel issues HTTPS automatically
-   once DNS resolves.
+### Connecting anikethsriramoju.com
 
-Every push to `main` then redeploys the site.
+1. Buy the domain at any registrar (Cloudflare, Porkbun, Namecheap, Squarespace...).
+2. In the registrar's DNS settings, add:
+   - four `A` records for `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   - a `CNAME` record for `www` pointing to `keen2640.github.io`
+3. Point Pages at the domain and rebuild, so the base path switches from `/anikethsriramoju.com/` to `/`:
 
-### GitHub Pages (alternative)
+   ```bash
+   gh api -X PUT repos/Keen2640/anikethsriramoju.com/pages -f cname=anikethsriramoju.com
+   gh workflow run deploy.yml -R Keen2640/anikethsriramoju.com
+   ```
 
-1. Add `public/CNAME` containing `anikethsriramoju.com`.
-2. In the repo, open **Settings → Pages**, set the source to **GitHub Actions**, and use the "Static HTML"/Vite
-   workflow that builds with `npm ci && npm run build` and uploads `dist/`.
-3. At the registrar, add `A` records for `@` pointing to `185.199.108.153`, `185.199.109.153`, `185.199.110.153`
-   and `185.199.111.153`, plus a `CNAME` for `www` pointing to `keen2640.github.io`. Then tick **Enforce HTTPS**.
+4. Once GitHub has issued the certificate (usually within an hour of DNS resolving), enforce HTTPS:
+
+   ```bash
+   gh api -X PUT repos/Keen2640/anikethsriramoju.com/pages -F https_enforced=true
+   ```
+
+Optional but recommended: verify the domain under GitHub **Settings → Pages → Verified domains**, so no other
+account can claim it.
